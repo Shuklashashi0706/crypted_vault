@@ -1,30 +1,14 @@
-import express from 'express';
-import cors from 'cors';
-import { MONGODB_URL, PORT } from './config/serverConfig.js';
-import { connectDB } from './db/connect.js';
-import authenticationRoute from './routes/authenticationRoute.js';
-import uploadImageRoute from './routes/uploadImageRoute.js';
-import getImageRoute from './routes/getImageRoute.js';
+// ─────────────────────────────────────────────────────────────────────
+// 00-starter: Server scaffolding — implementation comes in Day 2 Session 2.
+//
+// You'll build out the Express server with:
+//   • JWT signature-based auth
+//   • AES-256-CBC file encryption
+//   • Pinata IPFS integration
+//   • MongoDB user storage
+//
+// To work on the server, checkout the `02-backend-done` branch.
+// ─────────────────────────────────────────────────────────────────────
 
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-app.use('/api', authenticationRoute);
-app.use('/api', uploadImageRoute);
-app.use('/api', getImageRoute);
-
-async function serverStart() {
-  try {
-    await connectDB(MONGODB_URL);
-    console.log('Connected to database');
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-serverStart();
+console.log('Server scaffolding ready — implementation comes in Day 2 Session 2.');
+console.log('Run `git checkout 02-backend-done` to see the full backend.');
