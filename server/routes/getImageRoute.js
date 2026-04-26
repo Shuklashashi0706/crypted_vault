@@ -1,8 +1,9 @@
-const express = require('express')
-const router = express.Router();
-const {getImageController}=require('../controllers/getImageController')
-const {authenticateToken}= require('../middleware/authenticateToken')
+import { Router } from 'express';
+import { getImageController } from '../controllers/getImageController.js';
+import { authenticateToken } from '../middleware/authenticateToken.js';
 
-router.post('/getImage',authenticateToken,getImageController)
+const router = Router();
 
-module.exports=router
+router.post('/getImage', authenticateToken, getImageController);
+
+export default router;

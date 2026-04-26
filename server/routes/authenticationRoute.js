@@ -1,7 +1,8 @@
-const express = require('express')
-const router = express.Router();
-const {authController}=require('../controllers/authController')
+import { Router } from 'express';
+import { authController } from '../controllers/authController.js';
 
-router.post('/authentication',authController)
+const router = Router();
 
-module.exports=router
+router.post('/authentication', authController);
+
+export default router;

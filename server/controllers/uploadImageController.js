@@ -1,33 +1,34 @@
-const ethers = require('ethers')
-const UserModel = require('../models/User')
-const {PINATA_APIKEY,PINATA_SECRETKEY}=require('../config/serverConfig')
-const {generateEncryptionKey} = require('../utils/generateKey')
-const {encryptFile}=require('../utils/encryption')
+import { PinataSDK } from 'pinata';
+import UserModel from '../models/User.js';
+import { PINATA_JWT } from '../config/serverConfig.js';
+import { generateEncryptionKey } from '../utils/generateKey.js';
+import { encryptFile } from '../utils/encryption.js';
 
-async function uploadImageController(req,res,next){
-    try {
-        const address = req.address;
-        const userAddress=address.toLowerCase()
-        const user=await UserModel.findOne({userAddress:userAddress})
-        if(!user){
-            throw new Error("User does not exist")
-        }
-        if(user.encryptionKey===null){
-            const encryptionKey=generateEncryptionKey(32);
-            user.encryptionKey=encryptionKey;
-            await user.save()
-        }
-        const { encryptedData, iv } = encryptFile(req.file.buffer,user.encryptionKey);
+const pinata = new PinataSDK({ pinataJwt: PINATA_JWT });
 
-        const pinataSDK = require('@pinata/sdk');
-        const pinata = new pinataSDK({ pinataApiKey: PINATA_APIKEY, pinataSecretApiKey: PINATA_SECRETKEY });
-        const resPinata = await pinata.pinJSONToIPFS({encryptedData,iv})
+export async function uploadImageController(req, res, next) {
+  try {
+    const address = req.address;
+    const userAddress = address.toLowerCase();
+    const user = await UserModel.findOne({ userAddress });
 
-        res.status(200).json({ipfsHash:resPinata.IpfsHash,message:"Image Uploaded"})
-    } catch (error) {
-        console.error(error)
-        res.status(500).json({message:"Internal Server Error"})
+    if (!user) {
+      return res.status(404).json({ message: 'User does not exist' });
     }
-  
+
+    if (user.encryptionKey === null) {
+      const encryptionKey = generateEncryptionKey(32);
+      user.encryptionKey = encryptionKey;
+      await user.save();
+    }
+
+    const { encryptedData, iv } = encryptFile(req.file.buffer, user.encryptionKey);
+
+    const resPinata = await pinata.upload.public.json({ encryptedData, iv });
+
+    res.status(200).json({ ipfsHash: resPinata.cid, message: 'Image Uploaded' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
 }
-module.exports={uploadImageController}

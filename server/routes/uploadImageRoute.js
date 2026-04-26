@@ -1,8 +1,10 @@
-const express = require('express')
-const router = express.Router();
-const {uploadImageController}=require('../controllers/uploadImageController')
-const {uploadUserImage}=require('../middleware/multer')
-const {authenticateToken}= require('../middleware/authenticateToken')
-router.post('/uploadImage',authenticateToken,uploadUserImage,uploadImageController)
+import { Router } from 'express';
+import { uploadImageController } from '../controllers/uploadImageController.js';
+import { uploadUserImage } from '../middleware/multer.js';
+import { authenticateToken } from '../middleware/authenticateToken.js';
 
-module.exports=router
+const router = Router();
+
+router.post('/uploadImage', authenticateToken, uploadUserImage, uploadImageController);
+
+export default router;

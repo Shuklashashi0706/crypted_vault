@@ -1,5 +1,5 @@
-const multer = require('multer');
+import multer from 'multer';
 
-const storage = () => multer.memoryStorage(); // Store the file data in memory for encryption};
+const storage = multer.memoryStorage();
 
-module.exports = { uploadUserImage:multer({ storage: storage() }).single('file') };
+export const uploadUserImage = multer({ storage }).single('file');
